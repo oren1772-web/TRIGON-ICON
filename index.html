@@ -21,8 +21,17 @@
   if (!/^[a-zA-Z0-9]{8,64}$/.test(k)) k = "";
   var target = EXEC + (k ? "?k=" + encodeURIComponent(k) + "&t=icon" : "");
   var standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-  if (standalone || !k) { location.replace(target); return; }
   window.__go = function(){ location.replace(target); };
+  if (!k) { location.replace(target); return; }
+  if (standalone) {
+    document.documentElement.className = "app";
+    document.addEventListener("DOMContentLoaded", function(){
+      var f = document.createElement("iframe");
+      f.src = target; f.title = "טריגון";
+      f.setAttribute("allow", "clipboard-write; microphone; geolocation");
+      document.body.appendChild(f);
+    });
+  }
 })();
 </script>
 <style>
@@ -37,6 +46,11 @@ li{margin-bottom:8px}
 b{color:#FFE2A0}
 .note{font-size:13px;opacity:.75;margin:14px 0 0}
 button{width:100%;border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:700;background:#fff;color:#0B2540}
+html.app,html.app body{height:100%;overflow:hidden;background:#F2F5F9}
+html.app body{display:block;background:linear-gradient(#0B2540,#0B2540) top/100% env(safe-area-inset-top) no-repeat,#F2F5F9}
+html.app .c{display:none}
+html.app iframe{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);width:100%;height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;display:block;background:#0B2540}
+@media (prefers-color-scheme: dark){html.app,html.app body{background:#07131F}html.app body{background:linear-gradient(#0B2540,#0B2540) top/100% env(safe-area-inset-top) no-repeat,#07131F}}
 </style>
 </head>
 <body>
@@ -51,7 +65,7 @@ button{width:100%;border:0;border-radius:999px;padding:15px;font-size:17px;font-
     <li>לחץ <b>הוסף</b> וחזור לכאן</li>
   </ol>
   <button onclick="__go()">כניסה לאפליקציה</button>
-  <div class="note">מהאייקון במסך הבית נכנסים ישר לאפליקציה. בפעם הראשונה ייתכן שגוגל יבקש להתחבר לחשבון.</div>
+  <div class="note">מהאייקון במסך הבית נכנסים ישר לאפליקציה, במסך מלא.</div>
 </div>
 </body>
 </html>
