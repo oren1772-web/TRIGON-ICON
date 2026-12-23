@@ -30,6 +30,24 @@
       f.src = target; f.title = "טריגון";
       f.setAttribute("allow", "clipboard-write; microphone; geolocation");
       document.body.appendChild(f);
+      var sp = document.getElementById("sp"), t = document.getElementById("spT"), d = new Date();
+      t.textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+      var hide = function(){ if (sp) { sp.className = "off"; setTimeout(function(){ if (sp && sp.parentNode) sp.parentNode.removeChild(sp); sp = null; }, 500); } };
+      setTimeout(hide, 15000);
+      var lastN = 0;
+      var badge = function(n){ try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {} };
+      window.addEventListener("message", function(e){
+        if (!/(^https:\/\/script\.google\.com$)|(\.googleusercontent\.com$)/.test(e.origin)) return;
+        var m = e.data || {}; if (!m.trigon) return;
+        if (m.type === "ready") setTimeout(hide, 250);
+        if (m.type === "badge") { lastN = +m.n || 0; badge(lastN); }
+        if (m.type === "askBadge") document.getElementById("bp").className = "on";
+      });
+      document.getElementById("bpGo").onclick = function(){
+        var done = function(r){ document.getElementById("bp").className = ""; if (r === "granted") badge(lastN); else alert("בלי אישור התראות אייפון לא מאפשר מספר על האייקון. אפשר לאשר בהגדרות ← התראות ← טריגון."); };
+        try { var pr = Notification.requestPermission(done); if (pr && pr.then) pr.then(done); } catch (e) { done("denied"); }
+      };
+      document.getElementById("bpNo").onclick = function(){ document.getElementById("bp").className = ""; };
     });
   }
 })();
@@ -49,11 +67,23 @@ button{width:100%;border:0;border-radius:999px;padding:15px;font-size:17px;font-
 html.app,html.app body{height:100%;overflow:hidden;background:#F2F5F9}
 html.app body{display:block;background:linear-gradient(#0B2540,#0B2540) top/100% env(safe-area-inset-top) no-repeat,#F2F5F9}
 html.app .c{display:none}
+#sp,#bp{display:none}
+html.app #sp{display:flex;position:fixed;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(90% 60% at 50% 42%,#2A6AA6 0%,#174270 42%,#081C33 100%);color:#fff;transition:opacity .45s}
+html.app #sp.off{opacity:0;pointer-events:none}
+#sp img{width:min(56vw,230px);height:auto;filter:drop-shadow(0 12px 30px rgba(0,0,0,.35))}
+#sp .q{margin:26px 0 8px;color:#F3DFA6;font-size:17px}
+#sp .t{font-size:54px;font-weight:300;letter-spacing:1px}
+html.app #bp.on{display:flex;position:fixed;inset:0;z-index:6;align-items:flex-end;justify-content:center;background:rgba(8,20,35,.5)}
+#bp .box{background:#fff;color:#0E1B2B;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
+#bp h2{margin:4px 0 6px;font-size:20px}#bp p{margin:0 0 16px;color:#5B6B7E;font-size:14.5px;line-height:1.45}
+#bp button{margin-top:8px}#bp #bpGo{background:#1F4E79;color:#fff}#bp #bpNo{background:#EEF2F7;color:#334155}
 html.app iframe{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);width:100%;height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;display:block;background:#0B2540}
 @media (prefers-color-scheme: dark){html.app,html.app body{background:#07131F}html.app body{background:linear-gradient(#0B2540,#0B2540) top/100% env(safe-area-inset-top) no-repeat,#07131F}}
 </style>
 </head>
 <body>
+<div id="sp"><img src="apple-touch-icon.png" alt="" style="border-radius:22%;width:min(40vw,160px)"><div class="q">מי שטוב, טוב בהכל</div><div class="t" id="spT"></div></div>
+<div id="bp"><div class="box"><div style="font-size:34px">🔴</div><h2>מספר על האייקון</h2><p>אייפון יבקש אישור להתראות. זה רק בשביל העיגול האדום עם המספר על האייקון של טריגון.</p><button id="bpGo">הפעלה</button><button id="bpNo">לא עכשיו</button></div></div>
 <div class="c">
   <img class="ic" src="apple-touch-icon.png" alt="">
   <h1>טריגון</h1>
