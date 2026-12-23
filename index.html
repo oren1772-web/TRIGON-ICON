@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>טריגון</title>
 <meta name="apple-mobile-web-app-title" content="טריגון">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,11 +20,9 @@
   var k = new URLSearchParams(location.search).get("k") || "";
   if (!/^[a-zA-Z0-9]{8,64}$/.test(k)) k = "";
   var target = EXEC + (k ? "?k=" + encodeURIComponent(k) + "&t=icon" : "");
-  var flag = "trigon_added_" + k, added = false;
-  try { added = localStorage.getItem(flag) === "1"; } catch (e) {}
-  // opened from the home-screen icon (or already set up): straight into the app
-  if (navigator.standalone || added || !k) { location.replace(target); return; }
-  window.__go = function(){ try { localStorage.setItem(flag, "1"); } catch (e) {} location.replace(target); };
+  var standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  if (standalone || !k) { location.replace(target); return; }
+  window.__go = function(){ location.replace(target); };
 })();
 </script>
 <style>
@@ -46,11 +47,11 @@ button{width:100%;border:0;border-radius:999px;padding:15px;font-size:17px;font-
   <ol>
     <li>לחץ על כפתור השיתוף <b>⬆︎</b> של ספארי</li>
     <li>בחר <b>הוסף למסך הבית</b></li>
-    <li>אם מופיע ״פתח כיישום אינטרנט״, <b>השאר כבוי</b></li>
+    <li>אם מופיע ״פתח כיישום אינטרנט״, <b>הדלק אותו</b></li>
     <li>לחץ <b>הוסף</b> וחזור לכאן</li>
   </ol>
-  <button onclick="__go()">הוספתי · כניסה לאפליקציה</button>
-  <div class="note">מכאן והלאה האייקון נכנס ישר לאפליקציה.</div>
+  <button onclick="__go()">כניסה לאפליקציה</button>
+  <div class="note">מהאייקון במסך הבית נכנסים ישר לאפליקציה. בפעם הראשונה ייתכן שגוגל יבקש להתחבר לחשבון.</div>
 </div>
 </body>
 </html>
